@@ -7,19 +7,26 @@
 
   <title>Trợ lý 3947</title>
 
-  <meta name="description" content="Trợ lý 3947">
+  <meta name="description" content="Cổng truy cập nhanh Trợ lý Công việc 3947">
   <meta name="theme-color" content="#174b86">
 
+  <!-- Tên và chế độ ứng dụng trên iPhone -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Trợ lý 3947">
 
+  <!-- Icon màn hình chính iPhone -->
   <link rel="apple-touch-icon"
+        sizes="180x180"
         href="https://cuonglv1992-bot.github.io/troly3947/icon-180.png">
 
-  <link rel="icon" type="image/png"
+  <!-- Favicon trình duyệt -->
+  <link rel="icon"
+        type="image/png"
+        sizes="192x192"
         href="https://cuonglv1992-bot.github.io/troly3947/icon-192.png">
 
+  <!-- PWA -->
   <link rel="manifest"
         href="https://cuonglv1992-bot.github.io/troly3947/manifest.json">
 
@@ -29,6 +36,7 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       display: grid;
       place-items: center;
       padding: 24px;
@@ -50,6 +58,7 @@
       width: 130px;
       height: 130px;
       border-radius: 25px;
+      object-fit: contain;
     }
 
     h1 { font-size: 25px; }
@@ -74,12 +83,11 @@
     const target =
       "https://sites.google.com/view/troly-cum3947/trang-ch%E1%BB%A7?pli=1&authuser=0";
 
-    // Chỉ tự chuyển khi được mở từ biểu tượng trên màn hình chính iPhone
-    const isInstalledApp =
+    const isStandalone =
       window.navigator.standalone === true ||
       window.matchMedia("(display-mode: standalone)").matches;
 
-    if (isInstalledApp) {
+    if (isStandalone) {
       window.location.replace(target);
     }
   </script>
