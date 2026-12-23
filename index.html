@@ -21,10 +21,28 @@
 </head>
 <body>
   <div id="loading"><div class="spinner"></div><div>Đang tải Trợ Lý 3947…</div></div>
-  <iframe id="app" title="Trợ Lý 3947 Apps Script" src="https://script.google.com/macros/s/AKfycbwayMH4gQQ3WbEkgKEnakldsu-MeYqYQgClMGs7KN6nZg8AIK4ixYIkxyrbJIOriHo-Hg/exec" allow="clipboard-read; clipboard-write; fullscreen; camera" allowfullscreen></iframe>
+  <iframe id="app" title="Trợ Lý 3947 Apps Script" allow="clipboard-read; clipboard-write; fullscreen; camera" allowfullscreen></iframe>
   <script>
-    const frame=document.getElementById('app');
-    frame.addEventListener('load',()=>{document.getElementById('loading').style.display='none';});
+    const APP_URL='https://script.google.com/macros/s/AKfycbwayMH4gQQ3WbEkgKEnakldsu-MeYqYQgClMGs7KN6nZg8AIK4ixYIkxyrbJIOriHo-Hg/exec', KEY='BOTLINE_WRAP_TOKEN';
+    const frame=document.getElementById('app'), loading=document.getElementById('loading');
+    function load(){
+      let k=''; try{k=localStorage.getItem(KEY)||''}catch(e){}
+      loading.style.display='flex';
+      frame.src=APP_URL+(k?'?k='+encodeURIComponent(k):'');
+      clearTimeout(load.t); load.t=setTimeout(()=>{loading.style.display='none'},15000);
+    }
+    function isFromApp(w){
+      try{for(let i=0;i<5&&w;i++){if(w===frame.contentWindow)return true;if(w===w.parent)break;w=w.parent}}catch(e){}
+      return false;
+    }
+    window.addEventListener('message',e=>{
+      const d=e.data;
+      if(!d||typeof d!=='object'||!isFromApp(e.source))return;
+      if(d.type==='BL_READY')loading.style.display='none';
+      if(d.type==='BL_SAVE'&&typeof d.token==='string'){try{localStorage.setItem(KEY,d.token);load()}catch(err){}}
+      if(d.type==='BL_CLEAR'){try{localStorage.removeItem(KEY)}catch(err){}load()}
+    });
+    load();
   </script>
 </body>
 </html>
