@@ -9,8 +9,6 @@
   <meta property="og:description" content="Trợ lý công việc 3947">
   <link rel="icon" type="image/png" sizes="32x32" href="troly3947_pwa/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="troly3947_pwa/icons/icon-192.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" sizes="180x180" href="troly3947_pwa/icons/apple-touch-icon.png">
   <title>Trợ Lý 3947</title>
   <style>
@@ -20,16 +18,11 @@
     #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#f3f6fb;color:#1e293b;font:600 16px Arial,sans-serif;z-index:2}
     .spinner{width:34px;height:34px;border:4px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
-    #tbBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;border:0;border-radius:99px;padding:13px 20px;background:#dc2626;color:#fff;font:700 15px Arial,sans-serif;box-shadow:0 6px 20px #0004;white-space:nowrap}
-    #tbBtn[hidden]{display:none}
   </style>
 </head>
 <body>
   <div id="loading"><div class="spinner"></div><div>Đang tải Trợ Lý 3947…</div></div>
   <iframe id="app" title="Trợ Lý 3947 Apps Script" allow="clipboard-read; clipboard-write; fullscreen; camera" allowfullscreen></iframe>
-  <button id="tbBtn" hidden>🔔 Bật thông báo báo cáo</button>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
   <script>
     const APP_URL='https://script.google.com/macros/s/AKfycbyAj0bqbJCZ2RqgbbMCyoZA5iVh6O_kLgslnT5wfVYBhnZZfD0Qv5GvDzxAxlVHDEKsXQ/exec', KEY='BOTLINE_WRAP_TOKEN';
     const frame=document.getElementById('app'), loading=document.getElementById('loading');
@@ -46,45 +39,11 @@
     window.addEventListener('message',e=>{
       const d=e.data;
       if(!d||typeof d!=='object'||!isFromApp(e.source))return;
-      if(d.type==='TB_ASK'){tbWin=e.source;tbSend()}
-      if(d.type==='TB_REPORTED')tbBadge(0);
-      if(d.type==='TB_NEEDED')tbBadge(1);
       if(d.type==='BL_READY')loading.style.display='none';
       if(d.type==='BL_SAVE'&&typeof d.token==='string'){try{localStorage.setItem(KEY,d.token);load()}catch(err){}}
       if(d.type==='BL_CLEAR'){try{localStorage.removeItem(KEY)}catch(err){}load()}
     });
     load();
-
-    /* ===== THÔNG BÁO + SỐ ĐỎ ===== */
-    // ĐIỀN 2 GIÁ TRỊ LẤY TỪ FIREBASE CONSOLE
-    const FIREBASE_CONFIG={apiKey:'DIEN_VAO',projectId:'DIEN_VAO',messagingSenderId:'DIEN_VAO',appId:'DIEN_VAO'};
-    const VAPID_KEY='DIEN_VAO';
-    const tbBtn=document.getElementById('tbBtn');
-    let tbWin=null, tbToken='';
-    function tbSend(){if(tbWin)tbWin.postMessage({type:'TB_DEVICE',fcm:tbToken},'*')}
-    function tbBadge(n){
-      if(navigator.setAppBadge)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});
-      if(!n&&navigator.serviceWorker)navigator.serviceWorker.getRegistration()
-        .then(r=>r&&r.getNotifications()).then(l=>(l||[]).forEach(x=>x.close())).catch(()=>{});
-    }
-    async function tbRegister(){
-      const reg=await navigator.serviceWorker.register('sw.js');
-      await navigator.serviceWorker.ready;
-      if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
-      tbToken=await firebase.messaging().getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
-      tbBtn.hidden=true; tbSend();
-    }
-    if('Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window){
-      if(Notification.permission==='granted')tbRegister().catch(err=>{console.error(err);tbBtn.hidden=false});
-      else if(Notification.permission==='default')tbBtn.hidden=false;
-      tbBtn.onclick=async()=>{
-        try{
-          if(await Notification.requestPermission()!=='granted')return;
-          await tbRegister();
-          if(!tbWin)tbBtn.textContent='✅ Đã bật. Mở tab Báo cáo bán hàng 1 lần',tbBtn.hidden=false,setTimeout(()=>{tbBtn.hidden=true},6000);
-        }catch(err){alert('Không bật được thông báo: '+err.message)}
-      };
-    }
   </script>
 </body>
 </html>
