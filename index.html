@@ -18,11 +18,14 @@
     #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#f3f6fb;color:#1e293b;font:600 16px Arial,sans-serif;z-index:2}
     .spinner{width:34px;height:34px;border:4px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
+    #shot{position:fixed;inset:0;z-index:5;overflow:auto;background:#0f172a;padding:calc(12px + env(safe-area-inset-top)) 12px 24px;text-align:center}
+    #shot div{display:flex;gap:8px;margin-bottom:12px}#shot button{flex:1;border:0;border-radius:12px;padding:13px 6px;font:700 15px Arial,sans-serif;background:#334155;color:#fff}
+    #shot button[data-a=share]{background:#2563eb}#shot img{width:100%;max-width:560px;border-radius:12px}
   </style>
 </head>
 <body>
   <div id="loading"><div class="spinner"></div><div>Đang tải Trợ Lý 3947…</div></div>
-  <iframe id="app" title="Trợ Lý 3947 Apps Script" allow="clipboard-read; clipboard-write; fullscreen; camera" allowfullscreen></iframe>
+  <iframe id="app" title="Trợ Lý 3947 Apps Script" allow="clipboard-read; clipboard-write; fullscreen; camera; web-share" allowfullscreen></iframe>
   <script>
     const APP_URL='https://script.google.com/macros/s/AKfycbyAj0bqbJCZ2RqgbbMCyoZA5iVh6O_kLgslnT5wfVYBhnZZfD0Qv5GvDzxAxlVHDEKsXQ/exec', KEY='BOTLINE_WRAP_TOKEN';
     const frame=document.getElementById('app'), loading=document.getElementById('loading');
@@ -39,11 +42,30 @@
     window.addEventListener('message',e=>{
       const d=e.data;
       if(!d||typeof d!=='object'||!isFromApp(e.source))return;
+      if(d.type==='TB_SHOT'&&d.blob instanceof Blob){showShot(d.blob,String(d.name||'KPI.png'));e.source.postMessage({type:'TB_SHOT_OK'},'*')}
       if(d.type==='BL_READY')loading.style.display='none';
       if(d.type==='BL_SAVE'&&typeof d.token==='string'){try{localStorage.setItem(KEY,d.token);load()}catch(err){}}
       if(d.type==='BL_CLEAR'){try{localStorage.removeItem(KEY)}catch(err){}load()}
     });
     load();
+
+    function showShot(blob,name){
+      const old=document.getElementById('shot'); if(old)old.remove();
+      const o=document.createElement('section'), url=URL.createObjectURL(blob), file=new File([blob],name,{type:'image/png'});
+      o.id='shot';
+      o.innerHTML='<div><button data-a="share">📤 Chia sẻ</button><button data-a="save">⬇ Tải ảnh</button><button data-a="close">✕ Đóng</button></div><img alt="Ảnh KPI">';
+      o.querySelector('img').src=url;
+      o.onclick=e=>{
+        const a=e.target.dataset.a;
+        if(a==='close'){o.remove();URL.revokeObjectURL(url)}
+        if(a==='save'){const l=document.createElement('a');l.href=url;l.download=name;l.click()}
+        if(a==='share'){
+          if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
+          else alert('Trình duyệt này chưa chia sẻ được ảnh. Hãy bấm Tải ảnh.');
+        }
+      };
+      document.body.appendChild(o);
+    }
   </script>
 </body>
 </html>
